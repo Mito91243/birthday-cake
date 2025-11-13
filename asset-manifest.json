@@ -1,0 +1,18 @@
+{
+  "files": {
+    "main.css": "/birthday-cake/static/css/main.d9db5cbe.css",
+    "main.js": "/birthday-cake/static/js/main.ab5b67ca.js",
+    "static/js/453.46f46b80.chunk.js": "/birthday-cake/static/js/453.46f46b80.chunk.js",
+    "static/media/bdayaudo.mp3": "/birthday-cake/static/media/bdayaudo.3e0c7eec94df84220422.mp3",
+    "static/media/birthdaytext.png": "/birthday-cake/static/media/birthdaytext.d7dcf1772070319367c1.png",
+    "static/media/matthew.jpg": "/birthday-cake/static/media/matthew.f271c7e628c4a1f68b07.jpg",
+    "index.html": "/birthday-cake/index.html",
+    "main.d9db5cbe.css.map": "/birthday-cake/static/css/main.d9db5cbe.css.map",
+    "main.ab5b67ca.js.map": "/birthday-cake/static/js/main.ab5b67ca.js.map",
+    "453.46f46b80.chunk.js.map": "/birthday-cake/static/js/453.46f46b80.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.d9db5cbe.css",
+    "static/js/main.ab5b67ca.js"
+  ]
+}
