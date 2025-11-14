@@ -9,7 +9,7 @@ import cake20 from "./assets/20.png";
 import birthdayText from "./assets/birthdaytext.png";
 import "./App.css";
 import Confetti from "./Confetti";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import birthdaySong from "./assets/bdayaudo.mp3";
 
 // Simple cake animator component
@@ -51,6 +51,35 @@ export default function App() {
   const gainNodeRef = useRef(null);
   const rafRef = useRef(null);
 
+  const stopMicMonitoring = useCallback((resetAnimation = true) => {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (analyserRef.current) {
+      try {
+        analyserRef.current.disconnect();
+        if (gainNodeRef.current) {
+          try { gainNodeRef.current.disconnect(); } catch (e) {}
+          gainNodeRef.current = null;
+        }
+      } catch (e) {}
+      analyserRef.current = null;
+    }
+    if (audioCtxRef.current) {
+      try {
+        audioCtxRef.current.close();
+      } catch (e) {}
+      audioCtxRef.current = null;
+    }
+    if (micStreamRef.current) {
+      micStreamRef.current.getTracks().forEach((t) => t.stop());
+      micStreamRef.current = null;
+    }
+    if (resetAnimation) {
+      setStaticFrame(null);
+    }
+  }, []);
 
   useEffect(() => {
     // Auto-play audio aggressively
@@ -84,28 +113,16 @@ export default function App() {
     setTimeout(playAudio, 100);
   }, []);
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    startMicMonitoring();
-    return () => {
-      stopMicMonitoring();
-    };
-  }, []);
-  const handleCakeClick = async () => {
-    const audio = audioRef.current;
-    audio.play();
-  };
-
-  const pickStaticFrame = (rms) => {
+  const pickStaticFrame = useCallback((rms) => {
     if (rms < 0.02) return null;
     if (rms >= 0.30) return cake20; // Increased - need to blow harder
     if (rms >= 0.22) return cake40;
     if (rms >= 0.15) return cake60;
     if (rms >= 0.08) return cake80;
     return cake100;
-  };
+  }, []);
 
-  const startMicMonitoring = async () => {
+  const startMicMonitoring = useCallback(async () => {
     if (micStreamRef.current) return;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -160,6 +177,18 @@ export default function App() {
       // Still show the cake animation even if mic access is denied
       setStaticFrame(null);
     }
+  }, [pickStaticFrame]);
+
+  useEffect(() => {
+    startMicMonitoring();
+    return () => {
+      stopMicMonitoring();
+    };
+  }, [startMicMonitoring, stopMicMonitoring]);
+
+  const handleCakeClick = async () => {
+    const audio = audioRef.current;
+    audio.play();
   };
 
   const [celebrating, setCelebrating] = useState(false);
@@ -177,38 +206,7 @@ export default function App() {
       stopMicMonitoring(false);
       setCelebrating(true);
     }
-  }, [staticFrame]);
-
-
-  const stopMicMonitoring = (resetAnimation = true) => {
-    if (rafRef.current) {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
-    }
-    if (analyserRef.current) {
-      try {
-        analyserRef.current.disconnect();
-        if (gainNodeRef.current) {
-          try { gainNodeRef.current.disconnect(); } catch (e) {}
-          gainNodeRef.current = null;
-        }
-      } catch (e) {}
-      analyserRef.current = null;
-    }
-    if (audioCtxRef.current) {
-      try {
-        audioCtxRef.current.close();
-      } catch (e) {}
-      audioCtxRef.current = null;
-    }
-    if (micStreamRef.current) {
-      micStreamRef.current.getTracks().forEach((t) => t.stop());
-      micStreamRef.current = null;
-    }
-    if (resetAnimation) {
-      setStaticFrame(null);
-    }
-  };
+  }, [staticFrame, stopMicMonitoring]);
 
   return (
     <div className="App">
